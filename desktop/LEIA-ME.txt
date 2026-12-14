@@ -1,0 +1,9 @@
+THE BIGGEST — EDIÇÃO PARA WINDOWS (x64)
+
+MVP independente para Windows 10/11 de 64 bits. Baixe e extraia o ZIP; abra TheBiggestPC.exe. O app funciona offline e grava a carreira localmente em %APPDATA%\TheBiggestPC\career.json. Não requer login e não altera PES nem o APK Android.
+
+Registre manualmente perfil, partidas, gols, assistências, finalizações, nota, observações e edições do jornal. JSON pode ser exportado e importado para backup ou transferência entre PCs.
+
+A leitura ao vivo e a sobreposição Android não estão disponíveis nesta versão. Importar imagem não finge OCR: se Tesseract não estiver instalado, use entrada/correção manual. OCR opcional tenta usar tesseract com idiomas por+eng quando instalado no computador.
+
+Mantenha seus arquivos JSON de backup em local seguro. Esta versão não foi testada em um PC físico; o build é feito em runner Windows do GitHub Actions.
