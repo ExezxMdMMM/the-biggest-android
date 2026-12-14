@@ -1,0 +1,41 @@
+name: Windows PC companion
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PyInstaller
+        run: python -m pip install pyinstaller
+      - name: Build portable application
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name TheBiggestPC desktop/main.py
+      - name: Package and checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force staging | Out-Null
+          Copy-Item dist/TheBiggestPC.exe staging/
+          Copy-Item desktop/LEIA-ME.txt staging/
+          Compress-Archive -Path staging/* -DestinationPath TheBiggestPC-Windows-x64.zip -Force
+          Get-FileHash TheBiggestPC-Windows-x64.zip -Algorithm SHA256 | Format-List | Out-File SHA256.txt
+      - name: Publish PC release asset (separate from Android APK)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pc-v0.1.0
+          name: The Biggest PC v0.1.0
+          body: |
+            Independent Windows 10/11 x64 desktop companion. Offline after download; local JSON save/export/import. Does not replace or alter the Android APK release.
+            Screenshot OCR is optional and requires Tesseract installed; manual entry and correction are always available.
+          files: |
+            TheBiggestPC-Windows-x64.zip
+            SHA256.txt
+          make_latest: false
