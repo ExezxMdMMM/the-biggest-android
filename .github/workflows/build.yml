@@ -23,8 +23,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Extrair projeto
-        run: unzip -q source.zip -d projeto
+          cache-disabled: true
+      - name: Extrair projeto e corrigir alvos Java e Kotlin
+        run: |
+          unzip -q source.zip -d projeto
+          sed -i '/    defaultConfig {/i\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = "17" }\n' projeto/app/build.gradle.kts
       - name: Compilar APK
         working-directory: projeto
         run: gradle --no-daemon assembleDebug --stacktrace
