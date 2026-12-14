@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,16 +24,22 @@ jobs:
         with:
           gradle-version: '8.9'
           cache-disabled: true
-      - name: Extrair projeto e corrigir alvos Java e Kotlin
+      - name: Preparar projeto
         run: |
           unzip -q source.zip -d projeto
           sed -i '/    defaultConfig {/i\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n    kotlinOptions { jvmTarget = "17" }\n' projeto/app/build.gradle.kts
       - name: Compilar APK
         working-directory: projeto
-        run: gradle --no-daemon assembleDebug --stacktrace
+        run: gradle --no-daemon assembleDebug
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: The_Biggest_APK
           path: projeto/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Publicar APK para download direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp projeto/app/build/outputs/apk/debug/app-debug.apk The_Biggest.apk
+          gh release create "teste-${GITHUB_RUN_ID}" The_Biggest.apk --title 'The Biggest — versão de teste' --notes 'APK de teste. A leitura das telas ainda precisa ser testada no celular.'
